@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>WebSocket Chat</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    #chat { border: 1px solid #ccc; height: 300px; overflow-y: auto; margin-bottom: 10px; padding: 5px; }
+  </style>
+</head>
+<body>
+  <h2>WebSocket Chat</h2>
+
+  <div>
+    <label>Username:</label>
+    <input id="username" placeholder="Enter name">
+    <button onclick="setName()">Set</button>
+  </div>
+
+  <div>
+    <label>Room:</label>
+    <input id="room" placeholder="Enter room name" value="general">
+    <button onclick="joinRoom()">Join</button>
+  </div>
+
+  <div id="chat"></div>
+
+  <input id="message" placeholder="Type a message">
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    const ws = new WebSocket("ws://localhost:3000");
+    const chatDiv = document.getElementById("chat");
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === "chatMessage") {
+        const msg = document.createElement("div");
+        msg.textContent = `[${data.room}] ${data.name}: ${data.text}`;
+        chatDiv.appendChild(msg);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+      }
+    };
+
+    function setName() {
+      const name = document.getElementById("username").value;
+      ws.send(JSON.stringify({ type: "setName", name }));
+    }
+
+    function joinRoom() {
+      const room = document.getElementById("room").value;
+      ws.send(JSON.stringify({ type: "joinRoom", room }));
+      chatDiv.innerHTML = "";
+    }
+
+    function sendMessage() {
+      const text = document.getElementById("message").value;
+      ws.send(JSON.stringify({ type: "chatMessage", text }));
+      document.getElementById("message").value = "";
+    }
+  </script>
+</body>
+</html>
